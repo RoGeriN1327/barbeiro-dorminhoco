@@ -217,38 +217,15 @@ _clienteSaiu.Wait();                            // só chama o próximo com a ca
 
 Resultado: em 9 execuções seguidas, as 4 verificações deram `[OK]` todas as vezes, com 3% a 6% de CPU e cerca de 2,6 s.
 
-```
-===== RELATÓRIO · Barbeiro Dorminhoco =====
-Solução: IDEAL (SemaphoreSlim + lock) | Clientes: 20 | Cadeiras de espera: 3
-Clientes atendidos ............... 6
-Clientes desistentes ............. 14
-Clientes nunca atendidos ......... 0
-Cortes feitos pelo barbeiro ...... 6
-Maior ocupação da sala de espera . 3
-Maior nº na cadeira do barbeiro .. 1
-Voltas ociosas do barbeiro ....... 0
-Avisos de chegada perdidos ....... 0
-CPU usada ........................ 0,13 s (5% de um núcleo)
-[OK] atendidos + desistentes = 20 (6 + 14 = 20)
-[OK] nunca mais de 3 clientes esperando (máximo: 3)
-[OK] um corte por vez (máximo na cadeira do barbeiro: 1)
-[OK] repouso real: CPU até 20% de um núcleo (usou 5%)
-Tempo total: 2,4 s
-```
+![Relatório da solução ideal](docs/ideal.png)
 
 ### Comparação de desempenho (opção 5)
 
 Cada solução roda `Config.RodadasComparacao` (3) vezes **sem log**, porque escrever no console custaria mais que a própria concorrência. A Ingênua 1 fica de fora porque o resultado dela não é confiável (conta clientes "atendidos" que nunca foram atendidos).
 
-```
-Solução                                         | Tempo médio | Atendidos | Atendidos/s | CPU média | % de 1 núcleo | Verificações [OK]
-------------------------------------------------+-------------+-----------+-------------+-----------+---------------+------------------
-INGÊNUA 2 (lock + espera ocupada)               |      2,57 s |       6,3 |        2,46 |    1,10 s |           43% |              9/12
-INGÊNUA 3 (campainha sem memória · lost wakeup) |      8,10 s |       1,0 |        0,12 |    0,04 s |            1% |              9/12
-IDEAL (SemaphoreSlim + lock)                    |      2,59 s |       6,7 |        2,57 |    0,02 s |            1% |             12/12
-```
+![Comparação de desempenho](docs/comparacao.png)
 
-- **Ingênua 2 x Ideal:** atendem no mesmo ritmo (≈2,5 clientes/s, porque o gargalo é o tempo de corte), mas a Ingênua 2 gasta **55 vezes mais CPU** (1,10 s contra 0,02 s) só perguntando se tem cliente.
+- **Ingênua 2 x Ideal:** atendem no mesmo ritmo (≈2,5 clientes/s, porque o gargalo é o tempo de corte), mas a Ingênua 2 gasta **mais de 25 vezes mais CPU** (1,06 s contra 0,04 s) só perguntando se tem cliente.
 - **Ingênua 3 x Ideal:** as duas dormem de verdade (≈1% de CPU), mas a Ingênua 3 perde os avisos, atende 1 cliente e trava até o prazo de 8 s: **20 vezes menos clientes por segundo**.
 - Só a ideal é ao mesmo tempo correta, rápida e econômica.
 
