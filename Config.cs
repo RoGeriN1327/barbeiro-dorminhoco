@@ -29,6 +29,13 @@ public static class Config
     // Prazo máximo de uma execução ingênua (ela pode nunca terminar sozinha, ex.: Ingênua 3).
     public const int PrazoIngenuaMs = 8_000;
 
+    // Solução ideal: SEM prazo (Timeout.Infinite). Ela precisa terminar sozinha (requisito 7);
+    // se travasse, o programa ficaria parado e o erro apareceria na hora.
+    public const int PrazoIdeal = Timeout.Infinite;
+
+    // Comparação de desempenho: quantas vezes cada solução roda (a tabela mostra a média).
+    public const int RodadasComparacao = 3;
+
     // Ingênua 2: a cada quantas perguntas sem cliente o barbeiro escreve no log (senão o log explode).
     public const long VoltasPorLog = 10_000_000;
 }

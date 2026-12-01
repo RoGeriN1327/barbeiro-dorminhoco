@@ -19,10 +19,12 @@ public abstract class Barbearia
 
     protected abstract void RotinaCliente(string eu, CancellationToken ct);
 
-    public void Executar(int prazoMs)
+    /// <param name="prazoMs">Prazo máximo (Timeout.Infinite = sem prazo, usado na solução ideal).</param>
+    /// <param name="silencioso">true = sem log nem relatório (usado na comparação de desempenho).</param>
+    public Estatisticas Executar(int prazoMs, bool silencioso = false)
     {
-        Console.WriteLine($"===== {Nome} =====");
-        Logger.Iniciar();
+        if (!silencioso) Console.WriteLine($"===== {Nome} =====");
+        Logger.Iniciar(silencioso);
         var processo = Process.GetCurrentProcess();
         var cpuAntes = processo.TotalProcessorTime;
         var relogio = Stopwatch.StartNew();
@@ -51,7 +53,8 @@ public abstract class Barbearia
 
         Stats.TempoTotal = relogio.Elapsed;
         Stats.TempoCpu = processo.TotalProcessorTime - cpuAntes;
-        Relatorio.Imprimir(Nome, Stats);
+        if (!silencioso) Relatorio.Imprimir(Nome, Stats);
+        return Stats;
     }
 
     protected static int TempoDeCorte() => Random.Shared.Next(Config.CorteMinMs, Config.CorteMaxMs + 1);

@@ -24,17 +24,24 @@ public static class Relatorio
         Console.WriteLine($"Avisos de chegada perdidos ....... {s.SinaisPerdidos}");
         Console.WriteLine($"CPU usada ........................ {s.TempoCpu.TotalSeconds:0.00} s ({s.PercentualNucleo:0}% de um núcleo)");
 
-        Verificar(s.Atendidos + s.Desistentes == Config.NumClientes,
-            $"atendidos + desistentes = {Config.NumClientes} ({s.Atendidos} + {s.Desistentes} = {s.Atendidos + s.Desistentes})");
-        Verificar(s.MaxNaEspera <= Config.CadeirasEspera,
-            $"nunca mais de {Config.CadeirasEspera} clientes esperando (máximo: {s.MaxNaEspera})");
-        Verificar(s.MaxNaCadeiraBarbeiro <= 1,
-            $"um corte por vez (máximo na cadeira do barbeiro: {s.MaxNaCadeiraBarbeiro})");
-        Verificar(s.PercentualNucleo <= LimiteCpuPercentual,
-            $"repouso real: CPU até {LimiteCpuPercentual:0}% de um núcleo (usou {s.PercentualNucleo:0}%)");
+        foreach (var (ok, descricao) in Verificacoes(s))
+            Verificar(ok, descricao);
 
         Console.WriteLine($"Tempo total: {s.TempoTotal.TotalSeconds:0.0} s");
     }
+
+    /// <summary>As verificações automáticas, também usadas pela comparação de desempenho.</summary>
+    public static (bool Ok, string Descricao)[] Verificacoes(Estatisticas s) =>
+    [
+        (s.Atendidos + s.Desistentes == Config.NumClientes,
+            $"atendidos + desistentes = {Config.NumClientes} ({s.Atendidos} + {s.Desistentes} = {s.Atendidos + s.Desistentes})"),
+        (s.MaxNaEspera <= Config.CadeirasEspera,
+            $"nunca mais de {Config.CadeirasEspera} clientes esperando (máximo: {s.MaxNaEspera})"),
+        (s.MaxNaCadeiraBarbeiro <= 1,
+            $"um corte por vez (máximo na cadeira do barbeiro: {s.MaxNaCadeiraBarbeiro})"),
+        (s.PercentualNucleo <= LimiteCpuPercentual,
+            $"repouso real: CPU até {LimiteCpuPercentual:0}% de um núcleo (usou {s.PercentualNucleo:0}%)"),
+    ];
 
     private static void Verificar(bool ok, string descricao)
     {

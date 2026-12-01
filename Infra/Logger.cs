@@ -12,7 +12,14 @@ public static class Logger
     private static readonly object _console = new();
     private static readonly Stopwatch _relogio = new();
 
-    public static void Iniciar() => _relogio.Restart();
+    private static volatile bool _silencioso;
+
+    /// <param name="silencioso">true = não escreve nada (comparação de desempenho).</param>
+    public static void Iniciar(bool silencioso = false)
+    {
+        _silencioso = silencioso;
+        _relogio.Restart();
+    }
 
     public static void Log(string autor, string mensagem) => Escrever(autor, mensagem, null);
 
@@ -22,6 +29,7 @@ public static class Logger
 
     private static void Escrever(string autor, string mensagem, ConsoleColor? cor)
     {
+        if (_silencioso) return;
         var t = _relogio.Elapsed;
         lock (_console)
         {
